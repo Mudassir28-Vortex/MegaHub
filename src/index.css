@@ -36,11 +36,158 @@
 }
 
 .glow-cyan {
-  box-shadow: 0 0 25px -5px rgba(6, 182, 212, 0.25);
+  box-shadow: 0 0 25px -5px rgba(6, 182, 212, 0.35);
 }
 
 .glow-purple {
-  box-shadow: 0 0 25px -5px rgba(139, 92, 246, 0.25);
+  box-shadow: 0 0 35px -5px rgba(168, 85, 247, 0.4);
+}
+
+.glow-vortex {
+  box-shadow: 0 0 50px -10px rgba(168, 85, 247, 0.5), 0 0 30px -5px rgba(6, 182, 212, 0.4);
+}
+
+.text-gradient-vortex {
+  background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 40%, #38bdf8 70%, #c084fc 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-gradient-neon {
+  background: linear-gradient(135deg, #67e8f9 0%, #a855f7 50%, #ec4899 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Ultra-Stylish Modern 3D Rainbow Text Animation with Light White-Rainbow Shadow */
+.stylish-rainbow-3d-text {
+  font-family: 'Syne', 'Outfit', 'Plus Jakarta Sans', sans-serif !important;
+  font-weight: 900;
+  background: linear-gradient(
+    135deg,
+    #ffffff 0%,
+    #fed7aa 12%,
+    #f472b6 25%,
+    #c084fc 40%,
+    #60a5fa 55%,
+    #2dd4bf 70%,
+    #4ade80 82%,
+    #fde047 92%,
+    #ffffff 100%
+  );
+  background-size: 250% 250%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: stylishRainbowShift 5s ease-in-out infinite, stylish3DFloat 4.5s ease-in-out infinite;
+  display: inline-block;
+  transform-style: preserve-3d;
+  perspective: 900px;
+  letter-spacing: 0.03em;
+  
+  /* Ultra-sleek layered 3D extrusion with crisp white relief & soft diffused rainbow glow */
+  text-shadow:
+    0 1px 0 #ffffff,
+    0 1.5px 0 rgba(255, 255, 255, 0.95),
+    1px 2.5px 0 rgba(255, 240, 245, 0.8),
+    1px 3.5px 0 rgba(244, 114, 182, 0.65),
+    1.5px 4.5px 0 rgba(192, 132, 252, 0.55),
+    2px 5.5px 0 rgba(96, 165, 250, 0.45),
+    2px 6.5px 0 rgba(45, 212, 191, 0.35),
+    2.5px 7.5px 0 rgba(250, 204, 21, 0.25),
+    3px 8px 10px rgba(0, 0, 0, 0.75),
+    0 0 14px rgba(255, 255, 255, 0.85),
+    0 0 28px rgba(192, 132, 252, 0.55),
+    0 0 45px rgba(56, 189, 248, 0.45),
+    0 0 65px rgba(244, 114, 182, 0.35);
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.85));
+}
+
+@keyframes stylishRainbowShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes stylish3DFloat {
+  0%, 100% {
+    transform: translateY(0px) rotateX(0deg) rotateY(0deg) scale(1);
+  }
+  25% {
+    transform: translateY(-6px) rotateX(5deg) rotateY(-3deg) scale(1.02);
+  }
+  50% {
+    transform: translateY(-10px) rotateX(0deg) rotateY(3deg) scale(1.035);
+  }
+  75% {
+    transform: translateY(-5px) rotateX(-4deg) rotateY(-2deg) scale(1.02);
+  }
+}
+
+/* 3D Floating Animation for Logo Above */
+.vortex-hero-logo-3d {
+  animation: vortexLogo3D 5s ease-in-out infinite;
+  transform-style: preserve-3d;
+  display: inline-block;
+}
+
+@keyframes vortexLogo3D {
+  0%, 100% {
+    transform: translateY(0px) rotateY(0deg) scale(1);
+    filter: drop-shadow(0 0 25px rgba(255, 255, 255, 0.4)) drop-shadow(0 0 50px rgba(168, 85, 247, 0.6));
+  }
+  50% {
+    transform: translateY(-12px) rotateY(180deg) scale(1.08);
+    filter: drop-shadow(0 0 35px rgba(255, 255, 255, 0.7)) drop-shadow(0 0 65px rgba(56, 189, 248, 0.7));
+  }
+}
+
+.vortex-card {
+  background: rgba(14, 18, 30, 0.65);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(168, 85, 247, 0.18);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.vortex-card:hover {
+  background: rgba(22, 28, 48, 0.8);
+  border-color: rgba(168, 85, 247, 0.4);
+  box-shadow: 0 15px 35px -10px rgba(168, 85, 247, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  transform: translateY(-2px);
+}
+
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes spin-reverse-slow {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 25s linear infinite;
+}
+
+.animate-spin-reverse-slow {
+  animation: spin-reverse-slow 35s linear infinite;
+}
+
+@keyframes pulse-halo {
+  0%, 100% { transform: scale(1); opacity: 0.6; }
+  50% { transform: scale(1.08); opacity: 0.9; }
+}
+
+.animate-pulse-halo {
+  animation: pulse-halo 4s ease-in-out infinite;
 }
 
 /* Code block highlighting overrides for dark theme */

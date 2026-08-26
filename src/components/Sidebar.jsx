@@ -12,11 +12,17 @@ import {
   Check,
   ShieldCheck,
   ChevronRight,
-  User
+  User,
+  Home,
+  Image as ImageIcon,
+  AudioLines,
+  Code2,
+  Globe
 } from 'lucide-react';
 import { useChat } from '../context/ChatContext';
+import { VortexLogo } from './VortexLogo';
 
-export const Sidebar = () => {
+export const Sidebar = ({ onOpenHero, onOpenTool }) => {
   const {
     chats,
     activeChatId,
@@ -182,28 +188,76 @@ export const Sidebar = () => {
         }`}
       >
         {/* Brand Header */}
-        <div className="h-16 px-4 flex items-center justify-between border-b border-dark-border/80">
-          <div className="flex items-center space-x-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 p-[1.5px] shadow-lg shadow-cyan-500/20">
-              <div className="w-full h-full bg-dark-bg rounded-[10.5px] flex items-center justify-center">
-                <Sparkles className="w-5 h-5 text-cyan-400 animate-pulse" />
-              </div>
-            </div>
+        <div className="h-16 px-4 flex items-center justify-between border-b border-dark-border/80 bg-slate-950/40">
+          <div 
+            onClick={onOpenHero}
+            className="flex items-center space-x-2.5 cursor-pointer group"
+          >
+            <VortexLogo size="sm" />
             <div>
-              <h1 className="font-bold text-base bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400 bg-clip-text text-transparent tracking-wide">
-                MegaHub AI
+              <h1 className="font-extrabold text-sm text-white group-hover:text-cyan-300 transition-colors tracking-tight flex items-center gap-1">
+                VortexMax <span className="text-purple-400">AI</span>
               </h1>
-              <span className="text-[10px] text-slate-500 font-mono">v1.0 Pro Edition</span>
+              <span className="text-[10px] text-slate-500 font-mono">v4.0 Neural Workspace</span>
             </div>
           </div>
 
-          <button
-            onClick={() => setSidebarOpen(false)}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-dark-hover md:hidden"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-1">
+            {onOpenHero && (
+              <button
+                onClick={onOpenHero}
+                title="Back to VortexMax Hub"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-cyan-300 hover:bg-dark-hover transition-colors"
+              >
+                <Home className="w-4 h-4" />
+              </button>
+            )}
+            <button
+              onClick={() => setSidebarOpen(false)}
+              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-dark-hover md:hidden"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
+
+        {/* AI Studio Quick Tools Bar */}
+        {onOpenTool && (
+          <div className="px-3 py-2 border-b border-dark-border/40 grid grid-cols-4 gap-1.5 bg-slate-950/20">
+            <button
+              onClick={() => onOpenTool('image')}
+              title="AI Image Generator"
+              className="p-1.5 rounded-lg bg-slate-900/60 hover:bg-purple-950/40 border border-slate-800/80 hover:border-purple-500/40 flex flex-col items-center gap-1 text-[10px] text-slate-300 hover:text-purple-300 transition-all"
+            >
+              <ImageIcon className="w-3.5 h-3.5 text-purple-400" />
+              <span>Image</span>
+            </button>
+            <button
+              onClick={() => onOpenTool('voice')}
+              title="AI Voice Synthesizer"
+              className="p-1.5 rounded-lg bg-slate-900/60 hover:bg-pink-950/40 border border-slate-800/80 hover:border-pink-500/40 flex flex-col items-center gap-1 text-[10px] text-slate-300 hover:text-pink-300 transition-all"
+            >
+              <AudioLines className="w-3.5 h-3.5 text-pink-400" />
+              <span>Voice</span>
+            </button>
+            <button
+              onClick={() => onOpenTool('code')}
+              title="AI Code Assistant"
+              className="p-1.5 rounded-lg bg-slate-900/60 hover:bg-cyan-950/40 border border-slate-800/80 hover:border-cyan-500/40 flex flex-col items-center gap-1 text-[10px] text-slate-300 hover:text-cyan-300 transition-all"
+            >
+              <Code2 className="w-3.5 h-3.5 text-cyan-400" />
+              <span>Code</span>
+            </button>
+            <button
+              onClick={() => onOpenTool('search')}
+              title="Smart AI Search"
+              className="p-1.5 rounded-lg bg-slate-900/60 hover:bg-indigo-950/40 border border-slate-800/80 hover:border-indigo-500/40 flex flex-col items-center gap-1 text-[10px] text-slate-300 hover:text-indigo-300 transition-all"
+            >
+              <Globe className="w-3.5 h-3.5 text-indigo-400" />
+              <span>Search</span>
+            </button>
+          </div>
+        )}
 
         {/* New Chat Button & Search */}
         <div className="p-3 space-y-2 border-b border-dark-border/40">

@@ -1,7 +1,7 @@
-// Intelligent Mock AI response generator with streaming emulation for MegaHub AI
+// Intelligent AI response generator with streaming emulation for VortexMax AI
 
 const RESPONSES = {
-  code: `Here is a clean, modular Python implementation using \`asyncio\` and modern error handling for MegaHub AI backend processing:
+  code: `Here is a clean, modular Python implementation using \`asyncio\` and modern error handling for VortexMax AI backend processing:
 
 \`\`\`python
 import asyncio
@@ -9,9 +9,9 @@ import logging
 from typing import Dict, Any, Optional
 
 logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger("MegaHubAI")
+logger = logging.getLogger("VortexMaxAI")
 
-class MegaHubPipeline:
+class VortexPipeline:
     def __init__(self, api_key: Optional[str] = None):
         self.api_key = api_key
         self.status = "ready"
@@ -24,17 +24,17 @@ class MegaHubPipeline:
         
         return {
             "status": "success",
-            "model": params.get("model", "megahub-ultra-1.5"),
+            "model": params.get("model", "vortex-4-ultra"),
             "tokens_used": len(prompt.split()) * 3,
-            "response": f"Processed successfully by MegaHub AI engine."
+            "response": f"Processed successfully by VortexMax AI neural engine."
         }
 
 # Usage Example
 async def main():
-    pipeline = MegaHubPipeline()
+    pipeline = VortexPipeline()
     result = await pipeline.process_prompt(
         "Generate system diagnostics", 
-        {"model": "megahub-ultra-1.5", "temperature": 0.7}
+        {"model": "vortex-4-ultra", "temperature": 0.7}
     )
     print("Pipeline Output:", result)
 
@@ -47,17 +47,17 @@ if __name__ == "__main__":
 2. **Type Hinting**: Explicit function signatures for maintainability.
 3. **Structured Logging**: Clean log outputs for real-time monitoring.`,
 
-  architecture: `## 🚀 MegaHub AI System Architecture
+  architecture: `## 🚀 VortexMax AI System Architecture
 
-MegaHub AI is designed around a **decoupled microservices & edge streaming model** to deliver low latency, high token throughput, and robust data isolation.
+VortexMax AI is designed around a **decoupled microservices & edge streaming model** to deliver low latency, high token throughput, and robust data isolation.
 
 ### Architecture Overview
 
 | Component | Tech Stack | Role |
 | :--- | :--- | :--- |
-| **Frontend UI** | React 18, Vite, Tailwind CSS | Responsive SPA with custom glassmorphism & streaming markdown |
+| **Frontend UI** | React 18, Vite, Tailwind CSS | Responsive cosmic aesthetic with custom glassmorphism & streaming markdown |
 | **Edge Gateway** | Node.js / Hono | Fast token routing & authentication |
-| **AI Inference Engine** | Google Gemini 3.6 / Flash | High-speed multi-modal LLM reasoning |
+| **AI Inference Engine** | Vortex 4.0 Ultra / Gemini Flash | High-speed multi-modal LLM reasoning |
 | **Context Store** | Redis + PostgreSQL | Thread history & session state persistence |
 
 ### Data Flow Pipeline

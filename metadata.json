@@ -1,0 +1,8 @@
+{
+  "name": "VortexMax AI",
+  "description": "Your AI. Your Creativity. Your Vortex. One powerful AI workspace for chatting, creating, coding, imagining and exploring.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
