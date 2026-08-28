@@ -1,11 +1,11 @@
 import React from 'react';
-import { CheckCircle2, AlertCircle, Info } from 'lucide-react';
-import { useChat } from '../context/ChatContext';
+import { useNoor } from '../context/NoorContext';
+import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
 
-export const Toast = () => {
-  const { toast } = useChat();
+export function Toast() {
+  const { toast } = useNoor();
 
-  if (!toast.show) return null;
+  if (!toast) return null;
 
   const icons = {
     success: <CheckCircle2 className="w-4 h-4 text-emerald-400" />,
@@ -13,12 +13,18 @@ export const Toast = () => {
     info: <Info className="w-4 h-4 text-cyan-400" />,
   };
 
+  const borders = {
+    success: "border-emerald-500/40 bg-[#0d172a]/95 text-emerald-200",
+    error: "border-rose-500/40 bg-[#190d16]/95 text-rose-200",
+    info: "border-cyan-500/40 bg-[#0d162a]/95 text-cyan-200",
+  };
+
   return (
-    <div className="fixed bottom-20 right-6 z-50 animate-slide-up">
-      <div className="flex items-center space-x-2.5 px-4 py-2.5 rounded-xl glass-panel border border-slate-700/80 shadow-2xl text-xs text-slate-200 font-medium">
+    <div className="fixed bottom-16 right-6 z-50 animate-slide-up select-none">
+      <div className={`flex items-center gap-2.5 px-4 py-3 rounded-2xl border shadow-2xl backdrop-blur-xl text-xs font-semibold ${borders[toast.type] || borders.info}`}>
         {icons[toast.type] || icons.info}
         <span>{toast.message}</span>
       </div>
     </div>
   );
-};
+}

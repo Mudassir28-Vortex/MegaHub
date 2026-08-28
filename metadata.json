@@ -1,7 +1,9 @@
 {
-  "name": "VortexMax AI",
-  "description": "Your AI. Your Creativity. Your Vortex. One powerful AI workspace for chatting, creating, coding, imagining and exploring.",
-  "requestFramePermissions": [],
+  "name": "NOOR AI",
+  "description": "Your Ultimate Quran Learning Companion — A luxury futuristic Islamic AI Quran learning platform with 15-Line Madrasah Quran, 31-Page Color Tajweed Noorani Qaida, Tajweed academy, Qari library, Hifz assistant, and intelligent Islamic coach.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
   ]
