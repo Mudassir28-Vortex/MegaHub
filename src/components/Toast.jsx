@@ -1,11 +1,11 @@
 import React from 'react';
-import { useNoor } from '../context/NoorContext';
+import { useChat } from '../context/ChatContext';
 import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
 
 export function Toast() {
-  const { toast } = useNoor();
+  const { toast } = useChat();
 
-  if (!toast) return null;
+  if (!toast || !toast.show) return null;
 
   const icons = {
     success: <CheckCircle2 className="w-4 h-4 text-emerald-400" />,
@@ -28,3 +28,4 @@ export function Toast() {
     </div>
   );
 }
+

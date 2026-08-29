@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, Sparkles, Wand2, Download, RefreshCw, Layers, Sliders, Image as ImageIcon, Copy, Check } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { geminiService } from '../services/geminiService';
 
 const PRESET_STYLES = [
   { id: 'cosmic', label: 'Cosmic Vortex', bg: 'from-purple-900 via-indigo-900 to-cyan-900', promptSuffix: ', cosmic nebula swirl, iridescent neon glow, 8k resolution, cinematic lighting' },
@@ -52,20 +53,27 @@ export const AiImageStudioModal = ({ isOpen, onClose, onSendToChat }) => {
 
   if (!isOpen) return null;
 
-  const handleGenerate = (e) => {
+  const handleGenerate = async (e) => {
     e.preventDefault();
     if (!prompt.trim()) return;
 
     setIsGenerating(true);
-    setTimeout(() => {
-      setIsGenerating(false);
+    try {
       const styleObj = PRESET_STYLES.find(s => s.id === selectedStyle);
+      const res = await geminiService.generateImage({
+        prompt: prompt + (styleObj ? styleObj.promptSuffix : ''),
+        aspectRatio,
+        style: selectedStyle,
+      });
+
       const newImage = {
         id: Date.now(),
         prompt: prompt + (styleObj ? styleObj.promptSuffix : ''),
         style: styleObj ? styleObj.label : 'Custom',
         timestamp: new Date().toLocaleTimeString(),
-        aspectRatio
+        aspectRatio,
+        imageUrl: res.imageUrl || '',
+        isFallback: Boolean(res.fallback),
       };
       setGeneratedResult(newImage);
 
@@ -75,13 +83,38 @@ export const AiImageStudioModal = ({ isOpen, onClose, onSendToChat }) => {
         origin: { y: 0.6 },
         colors: ['#06b6d4', '#8b5cf6', '#ec4899', '#38bdf8']
       });
-    }, 1200);
+    } catch (err) {
+      console.error('Image generation error:', err);
+      // Create local fallback representation
+      const styleObj = PRESET_STYLES.find(s => s.id === selectedStyle);
+      setGeneratedResult({
+        id: Date.now(),
+        prompt,
+        style: styleObj ? styleObj.label : 'Custom',
+        timestamp: new Date().toLocaleTimeString(),
+        aspectRatio,
+        isFallback: true,
+      });
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   const handleCopyPrompt = () => {
     navigator.clipboard.writeText(prompt);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleDownload = () => {
+    if (generatedResult?.imageUrl) {
+      const link = document.createElement('a');
+      link.href = generatedResult.imageUrl;
+      link.download = `novahub-image-${Date.now()}.png`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
   };
 
   return (
@@ -218,41 +251,52 @@ export const AiImageStudioModal = ({ isOpen, onClose, onSendToChat }) => {
                 <span className="text-xs text-slate-400">{generatedResult.style} • {generatedResult.aspectRatio}</span>
               </div>
 
-              {/* Rendered Visual Mock */}
-              <div className="relative w-full aspect-video rounded-xl overflow-hidden border border-purple-500/40 bg-gradient-to-br from-indigo-950 via-purple-950 to-slate-950 flex items-center justify-center p-6 shadow-inner">
-                {/* SVG Visual Canvas */}
-                <div className="absolute inset-0 opacity-80">
-                  <svg className="w-full h-full" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice">
-                    <defs>
-                      <linearGradient id="artGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stopColor="#06b6d4" />
-                        <stop offset="50%" stopColor="#a855f7" />
-                        <stop offset="100%" stopColor="#ec4899" />
-                      </linearGradient>
-                      <radialGradient id="artGlow" cx="50%" cy="50%" r="50%">
-                        <stop offset="0%" stopColor="#c084fc" stopOpacity="0.8" />
-                        <stop offset="60%" stopColor="#38bdf8" stopOpacity="0.2" />
-                        <stop offset="100%" stopColor="#000000" stopOpacity="0" />
-                      </radialGradient>
-                    </defs>
-                    <rect width="800" height="450" fill="#080b14" />
-                    <circle cx="400" cy="225" r="180" fill="url(#artGlow)" />
-                    {/* Abstract Swirl Lines */}
-                    <path d="M 100,225 Q 400,50 700,225 T 400,400 T 100,225" fill="none" stroke="url(#artGrad1)" strokeWidth="4" opacity="0.7" />
-                    <circle cx="400" cy="225" r="90" fill="none" stroke="#38bdf8" strokeWidth="2" strokeDasharray="10 5" className="animate-spin-slow origin-center" />
-                    <circle cx="400" cy="225" r="45" fill="url(#artGrad1)" />
-                    {/* Stars */}
-                    <circle cx="150" cy="80" r="2" fill="#fff" opacity="0.9" />
-                    <circle cx="650" cy="120" r="3" fill="#38bdf8" opacity="0.8" />
-                    <circle cx="280" cy="340" r="2" fill="#f472b6" opacity="0.8" />
-                    <circle cx="580" cy="360" r="2.5" fill="#fff" opacity="0.9" />
-                  </svg>
-                </div>
+              {/* Rendered Visual Mock or Real Image */}
+              <div className="relative w-full aspect-video rounded-xl overflow-hidden border border-purple-500/40 bg-gradient-to-br from-indigo-950 via-purple-950 to-slate-950 flex items-center justify-center p-2 shadow-inner group">
+                {generatedResult.imageUrl ? (
+                  <img
+                    src={generatedResult.imageUrl}
+                    alt={generatedResult.prompt}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover rounded-lg"
+                  />
+                ) : (
+                  <>
+                    {/* SVG Visual Canvas */}
+                    <div className="absolute inset-0 opacity-80">
+                      <svg className="w-full h-full" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice">
+                        <defs>
+                          <linearGradient id="artGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stopColor="#06b6d4" />
+                            <stop offset="50%" stopColor="#a855f7" />
+                            <stop offset="100%" stopColor="#ec4899" />
+                          </linearGradient>
+                          <radialGradient id="artGlow" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stopColor="#c084fc" stopOpacity="0.8" />
+                            <stop offset="60%" stopColor="#38bdf8" stopOpacity="0.2" />
+                            <stop offset="100%" stopColor="#000000" stopOpacity="0" />
+                          </radialGradient>
+                        </defs>
+                        <rect width="800" height="450" fill="#080b14" />
+                        <circle cx="400" cy="225" r="180" fill="url(#artGlow)" />
+                        {/* Abstract Swirl Lines */}
+                        <path d="M 100,225 Q 400,50 700,225 T 400,400 T 100,225" fill="none" stroke="url(#artGrad1)" strokeWidth="4" opacity="0.7" />
+                        <circle cx="400" cy="225" r="90" fill="none" stroke="#38bdf8" strokeWidth="2" strokeDasharray="10 5" className="animate-spin-slow origin-center" />
+                        <circle cx="400" cy="225" r="45" fill="url(#artGrad1)" />
+                        {/* Stars */}
+                        <circle cx="150" cy="80" r="2" fill="#fff" opacity="0.9" />
+                        <circle cx="650" cy="120" r="3" fill="#38bdf8" opacity="0.8" />
+                        <circle cx="280" cy="340" r="2" fill="#f472b6" opacity="0.8" />
+                        <circle cx="580" cy="360" r="2.5" fill="#fff" opacity="0.9" />
+                      </svg>
+                    </div>
 
-                <div className="relative z-10 text-center max-w-md bg-black/60 backdrop-blur-md p-4 rounded-xl border border-white/10">
-                  <p className="text-xs font-mono text-cyan-300 line-clamp-2">"{generatedResult.prompt}"</p>
-                  <p className="text-[10px] text-slate-400 mt-1">Rendered by Vortex Neural Engine • 8K UHD</p>
-                </div>
+                    <div className="relative z-10 text-center max-w-md bg-black/60 backdrop-blur-md p-4 rounded-xl border border-white/10">
+                      <p className="text-xs font-mono text-cyan-300 line-clamp-2">"{generatedResult.prompt}"</p>
+                      <p className="text-[10px] text-slate-400 mt-1">Rendered by NovaHub Diffusion Engine • Ultra HD</p>
+                    </div>
+                  </>
+                )}
               </div>
 
               {/* Action row */}
@@ -269,12 +313,10 @@ export const AiImageStudioModal = ({ isOpen, onClose, onSendToChat }) => {
                   Insert into Chat
                 </button>
                 <button
-                  onClick={() => {
-                    alert('Image asset ready for high-resolution export!');
-                  }}
-                  className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1.5 transition-colors"
+                  onClick={handleDownload}
+                  className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
-                  <Download className="w-3.5 h-3.5" /> Download 8K
+                  <Download className="w-3.5 h-3.5" /> Download Asset
                 </button>
               </div>
             </div>

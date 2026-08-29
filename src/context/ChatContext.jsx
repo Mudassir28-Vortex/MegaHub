@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { storageService } from '../services/storageService';
+import { geminiService } from '../services/geminiService';
 import { mockAiService } from '../services/mockAiService';
 
 const ChatContext = createContext(null);
@@ -12,11 +13,19 @@ export const ChatProvider = ({ children }) => {
 
   const [isStreaming, setIsStreaming] = useState(false);
   const [streamingMessageId, setStreamingMessageId] = useState(null);
-  const [sidebarOpen, setSidebarOpen] = useState(false); // Mobile drawer default false
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [toast, setToast] = useState({ show: false, message: '', type: 'info' });
+  const [hasGeminiKey, setHasGeminiKey] = useState(true);
 
   const abortControllerRef = useRef(null);
+
+  // Check health on mount
+  useEffect(() => {
+    geminiService.checkHealth().then((res) => {
+      setHasGeminiKey(Boolean(res.hasGeminiKey));
+    });
+  }, []);
 
   // Save chats to localStorage on change
   useEffect(() => {
@@ -48,7 +57,7 @@ export const ChatProvider = ({ children }) => {
       messages: [],
       createdAt: new Date().toISOString(),
       pinned: false,
-      model: settings.selectedModel,
+      model: settings.selectedModel || 'gemini-3.7-flash',
     };
 
     setChats((prev) => [newChat, ...prev]);
@@ -57,7 +66,7 @@ export const ChatProvider = ({ children }) => {
     if (initialPrompt) {
       setTimeout(() => {
         sendMessageToChat(newChatId, initialPrompt);
-      }, 50);
+      }, 60);
     }
 
     return newChatId;
@@ -66,7 +75,7 @@ export const ChatProvider = ({ children }) => {
   const selectChat = (chatId) => {
     if (isStreaming) stopStreaming();
     setActiveChatId(chatId);
-    setSidebarOpen(false); // Close sidebar on mobile after selection
+    setSidebarOpen(false);
   };
 
   const deleteChat = (chatId) => {
@@ -97,6 +106,15 @@ export const ChatProvider = ({ children }) => {
     );
   };
 
+  const setModel = (modelId) => {
+    setSettings((prev) => {
+      const updated = { ...prev, selectedModel: modelId };
+      storageService.saveSettings(updated);
+      return updated;
+    });
+    showToast(`Model switched to ${modelId}`, 'info');
+  };
+
   const sendMessageToChat = async (targetChatId, text, attachments = []) => {
     if (!text.trim() && attachments.length === 0) return;
 
@@ -110,11 +128,14 @@ export const ChatProvider = ({ children }) => {
         messages: [],
         createdAt: new Date().toISOString(),
         pinned: false,
-        model: settings.selectedModel,
+        model: settings.selectedModel || 'gemini-3.7-flash',
       };
       setChats((prev) => [newChat, ...prev]);
       setActiveChatId(chatId);
     }
+
+    const currentChat = chats.find(c => c.id === chatId) || { messages: [] };
+    const currentMessages = currentChat.messages || [];
 
     const userMsgId = `msg_user_${Date.now()}`;
     const userMessage = {
@@ -132,14 +153,13 @@ export const ChatProvider = ({ children }) => {
       content: '',
       timestamp: new Date().toISOString(),
       isStreaming: true,
-      model: settings.selectedModel,
+      model: settings.selectedModel || 'gemini-3.7-flash',
     };
 
     // Add user message & placeholder AI message
     setChats((prev) =>
       prev.map((c) => {
         if (c.id === chatId) {
-          // Auto update title if it's default
           const title = c.messages.length === 0 && text.trim() 
             ? (text.length > 32 ? text.slice(0, 32) + '...' : text) 
             : c.title;
@@ -156,46 +176,102 @@ export const ChatProvider = ({ children }) => {
 
     setIsStreaming(true);
     setStreamingMessageId(aiMsgId);
-
     abortControllerRef.current = new AbortController();
 
-    await mockAiService.streamResponse(
-      text,
-      settings.selectedModel,
-      (partialText) => {
-        setChats((prev) =>
-          prev.map((c) => {
-            if (c.id === chatId) {
-              return {
-                ...c,
-                messages: c.messages.map((m) =>
-                  m.id === aiMsgId ? { ...m, content: partialText } : m
-                ),
-              };
-            }
-            return c;
-          })
-        );
-      },
-      (finalText) => {
-        setChats((prev) =>
-          prev.map((c) => {
-            if (c.id === chatId) {
-              return {
-                ...c,
-                messages: c.messages.map((m) =>
-                  m.id === aiMsgId ? { ...m, content: finalText, isStreaming: false } : m
-                ),
-              };
-            }
-            return c;
-          })
-        );
-        setIsStreaming(false);
-        setStreamingMessageId(null);
-      },
-      abortControllerRef.current.signal
-    );
+    const formattedMessagesForApi = [
+      ...currentMessages.map((m) => ({
+        role: m.role,
+        content: m.content,
+      })),
+      { role: 'user', content: text },
+    ];
+
+    try {
+      await geminiService.streamChat({
+        messages: formattedMessagesForApi,
+        model: settings.selectedModel || 'gemini-3.7-flash',
+        systemPrompt: settings.systemPrompt,
+        webSearch: Boolean(settings.webSearch),
+        signal: abortControllerRef.current.signal,
+        onChunk: (accumulatedText) => {
+          setChats((prev) =>
+            prev.map((c) => {
+              if (c.id === chatId) {
+                return {
+                  ...c,
+                  messages: c.messages.map((m) =>
+                    m.id === aiMsgId ? { ...m, content: accumulatedText } : m
+                  ),
+                };
+              }
+              return c;
+            })
+          );
+        },
+        onComplete: (finalText) => {
+          setChats((prev) =>
+            prev.map((c) => {
+              if (c.id === chatId) {
+                return {
+                  ...c,
+                  messages: c.messages.map((m) =>
+                    m.id === aiMsgId ? { ...m, content: finalText, isStreaming: false } : m
+                  ),
+                };
+              }
+              return c;
+            })
+          );
+          setIsStreaming(false);
+          setStreamingMessageId(null);
+        },
+        onError: async (errMsg) => {
+          // If server fails or offline, provide graceful fallback
+          console.warn('Falling back to local simulation:', errMsg);
+          await mockAiService.streamResponse(
+            text,
+            settings.selectedModel,
+            (partialText) => {
+              setChats((prev) =>
+                prev.map((c) => {
+                  if (c.id === chatId) {
+                    return {
+                      ...c,
+                      messages: c.messages.map((m) =>
+                        m.id === aiMsgId ? { ...m, content: partialText } : m
+                      ),
+                    };
+                  }
+                  return c;
+                })
+              );
+            },
+            (finalText) => {
+              setChats((prev) =>
+                prev.map((c) => {
+                  if (c.id === chatId) {
+                    return {
+                      ...c,
+                      messages: c.messages.map((m) =>
+                        m.id === aiMsgId ? { ...m, content: finalText, isStreaming: false } : m
+                      ),
+                    };
+                  }
+                  return c;
+                })
+              );
+              setIsStreaming(false);
+              setStreamingMessageId(null);
+            },
+            abortControllerRef.current?.signal
+          );
+        },
+      });
+    } catch (e) {
+      console.error('Chat error:', e);
+      setIsStreaming(false);
+      setStreamingMessageId(null);
+    }
   };
 
   const sendMessage = (text, attachments = []) => {
@@ -208,18 +284,17 @@ export const ChatProvider = ({ children }) => {
     const messageIndex = activeChat.messages.findIndex((m) => m.id === aiMessageId);
     if (messageIndex === -1) return;
 
-    // Find preceding user message
     let lastUserPrompt = '';
-    for (let i = messageIndex - 1; i >= 0; i--) {
+    const messagesBefore = [];
+    for (let i = 0; i < messageIndex; i++) {
+      messagesBefore.push(activeChat.messages[i]);
       if (activeChat.messages[i].role === 'user') {
         lastUserPrompt = activeChat.messages[i].content;
-        break;
       }
     }
 
     if (!lastUserPrompt) return;
 
-    // Reset AI message content
     setChats((prev) =>
       prev.map((c) => {
         if (c.id === activeChatId) {
@@ -238,44 +313,60 @@ export const ChatProvider = ({ children }) => {
     setStreamingMessageId(aiMessageId);
     abortControllerRef.current = new AbortController();
 
-    await mockAiService.streamResponse(
-      lastUserPrompt,
-      settings.selectedModel,
-      (partialText) => {
-        setChats((prev) =>
-          prev.map((c) => {
-            if (c.id === activeChatId) {
-              return {
-                ...c,
-                messages: c.messages.map((m) =>
-                  m.id === aiMessageId ? { ...m, content: partialText } : m
-                ),
-              };
-            }
-            return c;
-          })
-        );
-      },
-      (finalText) => {
-        setChats((prev) =>
-          prev.map((c) => {
-            if (c.id === activeChatId) {
-              return {
-                ...c,
-                messages: c.messages.map((m) =>
-                  m.id === aiMessageId ? { ...m, content: finalText, isStreaming: false } : m
-                ),
-              };
-            }
-            return c;
-          })
-        );
-        setIsStreaming(false);
-        setStreamingMessageId(null);
-        showToast('Response regenerated', 'success');
-      },
-      abortControllerRef.current.signal
-    );
+    const formattedMessagesForApi = messagesBefore.map((m) => ({
+      role: m.role,
+      content: m.content,
+    }));
+
+    try {
+      await geminiService.streamChat({
+        messages: formattedMessagesForApi,
+        model: settings.selectedModel || 'gemini-3.7-flash',
+        systemPrompt: settings.systemPrompt,
+        webSearch: Boolean(settings.webSearch),
+        signal: abortControllerRef.current.signal,
+        onChunk: (accumulatedText) => {
+          setChats((prev) =>
+            prev.map((c) => {
+              if (c.id === activeChatId) {
+                return {
+                  ...c,
+                  messages: c.messages.map((m) =>
+                    m.id === aiMessageId ? { ...m, content: accumulatedText } : m
+                  ),
+                };
+              }
+              return c;
+            })
+          );
+        },
+        onComplete: (finalText) => {
+          setChats((prev) =>
+            prev.map((c) => {
+              if (c.id === activeChatId) {
+                return {
+                  ...c,
+                  messages: c.messages.map((m) =>
+                    m.id === aiMessageId ? { ...m, content: finalText, isStreaming: false } : m
+                  ),
+                };
+              }
+              return c;
+            })
+          );
+          setIsStreaming(false);
+          setStreamingMessageId(null);
+          showToast('Response regenerated', 'success');
+        },
+        onError: () => {
+          setIsStreaming(false);
+          setStreamingMessageId(null);
+        }
+      });
+    } catch (e) {
+      setIsStreaming(false);
+      setStreamingMessageId(null);
+    }
   };
 
   const stopStreaming = () => {
@@ -285,7 +376,6 @@ export const ChatProvider = ({ children }) => {
     setIsStreaming(false);
     setStreamingMessageId(null);
 
-    // Mark current streaming message as finished
     if (activeChatId && streamingMessageId) {
       setChats((prev) =>
         prev.map((c) => {
@@ -321,6 +411,7 @@ export const ChatProvider = ({ children }) => {
     <ChatContext.Provider
       value={{
         chats,
+        chatList: chats,
         activeChatId,
         activeChat,
         isStreaming,
@@ -332,12 +423,14 @@ export const ChatProvider = ({ children }) => {
         settings,
         userProfile,
         toast,
+        hasGeminiKey,
         showToast,
         createNewChat,
         selectChat,
         deleteChat,
         renameChat,
         togglePinChat,
+        setModel,
         sendMessage,
         regenerateResponse,
         stopStreaming,

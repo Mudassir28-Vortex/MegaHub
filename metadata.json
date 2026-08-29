@@ -1,6 +1,6 @@
 {
-  "name": "NOOR AI",
-  "description": "Your Ultimate Quran Learning Companion — A luxury futuristic Islamic AI Quran learning platform with 15-Line Madrasah Quran, 31-Page Color Tajweed Noorani Qaida, Tajweed academy, Qari library, Hifz assistant, and intelligent Islamic coach.",
+  "name": "NovaHub AI",
+  "description": "Nova Hub AI — Smart. Fast. Limitless. Your highly advanced AI assistant for chat, multi-language reasoning, code generation, creative writing, and voice synthesis.",
   "requestFramePermissions": [
     "microphone"
   ],

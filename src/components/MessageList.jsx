@@ -3,8 +3,8 @@ import { useChat } from '../context/ChatContext';
 import { MessageItem } from './MessageItem';
 import { WelcomeScreen } from './WelcomeScreen';
 
-export const MessageList = () => {
-  const { activeChat } = useChat();
+export const MessageList = ({ onSelectPrompt, onVoiceOpen, onRunPreview }) => {
+  const { activeChat, sendMessage } = useChat();
   const bottomRef = useRef(null);
 
   const messages = activeChat ? activeChat.messages : [];
@@ -15,7 +15,17 @@ export const MessageList = () => {
   }, [messages]);
 
   if (!activeChat || messages.length === 0) {
-    return <WelcomeScreen />;
+    return (
+      <div className="flex-1 overflow-y-auto flex items-center justify-center">
+        <WelcomeScreen 
+          onSelectPrompt={(prompt) => {
+            if (onSelectPrompt) onSelectPrompt(prompt);
+            else sendMessage(prompt);
+          }}
+          onVoiceOpen={onVoiceOpen}
+        />
+      </div>
+    );
   }
 
   // Identify last AI message ID for regenerate button
@@ -34,9 +44,11 @@ export const MessageList = () => {
           key={message.id}
           message={message}
           isLastAiMessage={message.id === lastAiMsgId}
+          onRunPreview={onRunPreview}
         />
       ))}
-      <div ref={bottomRef} className="h-4" />
+      <div ref={bottomRef} className="h-6" />
     </div>
   );
 };
+
