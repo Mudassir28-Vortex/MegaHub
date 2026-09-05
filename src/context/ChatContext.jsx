@@ -57,7 +57,7 @@ export const ChatProvider = ({ children }) => {
       messages: [],
       createdAt: new Date().toISOString(),
       pinned: false,
-      model: settings.selectedModel || 'gemini-3.7-flash',
+      model: settings.selectedModel || 'gemini-3.8-flash',
     };
 
     setChats((prev) => [newChat, ...prev]);
@@ -128,7 +128,7 @@ export const ChatProvider = ({ children }) => {
         messages: [],
         createdAt: new Date().toISOString(),
         pinned: false,
-        model: settings.selectedModel || 'gemini-3.7-flash',
+        model: settings.selectedModel || 'gemini-3.8-flash',
       };
       setChats((prev) => [newChat, ...prev]);
       setActiveChatId(chatId);
@@ -153,7 +153,7 @@ export const ChatProvider = ({ children }) => {
       content: '',
       timestamp: new Date().toISOString(),
       isStreaming: true,
-      model: settings.selectedModel || 'gemini-3.7-flash',
+      model: settings.selectedModel || 'gemini-3.8-flash',
     };
 
     // Add user message & placeholder AI message
@@ -189,10 +189,43 @@ export const ChatProvider = ({ children }) => {
     try {
       await geminiService.streamChat({
         messages: formattedMessagesForApi,
-        model: settings.selectedModel || 'gemini-3.7-flash',
+        prompt: text,
+        conversationId: chatId,
+        attachments,
+        model: settings.selectedModel || 'gemini-3.8-flash',
         systemPrompt: settings.systemPrompt,
         webSearch: Boolean(settings.webSearch),
         signal: abortControllerRef.current.signal,
+        onStatus: (statusText) => {
+          setChats((prev) =>
+            prev.map((c) => {
+              if (c.id === chatId) {
+                return {
+                  ...c,
+                  messages: c.messages.map((m) =>
+                    m.id === aiMsgId ? { ...m, status: statusText } : m
+                  ),
+                };
+              }
+              return c;
+            })
+          );
+        },
+        onSources: (sources) => {
+          setChats((prev) =>
+            prev.map((c) => {
+              if (c.id === chatId) {
+                return {
+                  ...c,
+                  messages: c.messages.map((m) =>
+                    m.id === aiMsgId ? { ...m, sources } : m
+                  ),
+                };
+              }
+              return c;
+            })
+          );
+        },
         onChunk: (accumulatedText) => {
           setChats((prev) =>
             prev.map((c) => {
@@ -208,14 +241,21 @@ export const ChatProvider = ({ children }) => {
             })
           );
         },
-        onComplete: (finalText) => {
+        onComplete: (finalText, metadata) => {
           setChats((prev) =>
             prev.map((c) => {
               if (c.id === chatId) {
                 return {
                   ...c,
                   messages: c.messages.map((m) =>
-                    m.id === aiMsgId ? { ...m, content: finalText, isStreaming: false } : m
+                    m.id === aiMsgId ? { 
+                      ...m, 
+                      content: finalText, 
+                      isStreaming: false,
+                      modelUsed: metadata?.model || m.model,
+                      sources: metadata?.sources || m.sources,
+                      status: undefined
+                    } : m
                   ),
                 };
               }
@@ -321,7 +361,7 @@ export const ChatProvider = ({ children }) => {
     try {
       await geminiService.streamChat({
         messages: formattedMessagesForApi,
-        model: settings.selectedModel || 'gemini-3.7-flash',
+        model: settings.selectedModel || 'gemini-3.8-flash',
         systemPrompt: settings.systemPrompt,
         webSearch: Boolean(settings.webSearch),
         signal: abortControllerRef.current.signal,

@@ -1,15 +1,21 @@
-// Client-side service communicating with NovaHub AI backend endpoints
+// Client-side service communicating with MegaHub AI backend orchestrator endpoints
 
 export const geminiService = {
   /**
-   * Stream response from server-side Gemini API using SSE
+   * Stream response from server-side MegaHub AI Orchestrator using SSE
    */
   streamChat: async ({
     messages,
-    model = 'gemini-3.7-flash',
+    prompt,
+    conversationId,
+    attachments = [],
+    mode = 'chat',
+    model = 'gemini-3.8-flash',
     systemPrompt = '',
     webSearch = false,
     onChunk,
+    onStatus,
+    onSources,
     onComplete,
     onError,
     signal,
@@ -22,6 +28,10 @@ export const geminiService = {
         },
         body: JSON.stringify({
           messages,
+          prompt,
+          conversationId,
+          attachments,
+          mode,
           model,
           systemPrompt,
           webSearch,
@@ -50,9 +60,15 @@ export const geminiService = {
           const trimmed = line.trim();
           if (trimmed.startsWith('data: ')) {
             const jsonStr = trimmed.substring(6);
-            if (jsonStr) {
+            if (jsonStr && jsonStr !== '[DONE]') {
               try {
                 const data = JSON.parse(jsonStr);
+                if (data.status && onStatus) {
+                  onStatus(data.status);
+                }
+                if (data.sources && onSources) {
+                  onSources(data.sources);
+                }
                 if (data.chunk) {
                   fullText += data.chunk;
                   if (onChunk) onChunk(fullText, data.chunk);
@@ -61,7 +77,7 @@ export const geminiService = {
                   if (onError) onError(data.error);
                 }
                 if (data.done) {
-                  if (onComplete) onComplete(fullText);
+                  if (onComplete) onComplete(fullText, data.metadata);
                   return fullText;
                 }
               } catch (e) {

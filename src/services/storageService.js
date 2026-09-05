@@ -9,7 +9,7 @@ const STORAGE_KEYS = {
 };
 
 const DEFAULT_SETTINGS = {
-  selectedModel: 'gemini-3.7-flash',
+  selectedModel: 'gemini-3.8-flash',
   temperature: 0.7,
   deepThinking: true,
   webSearch: false,
@@ -35,7 +35,7 @@ const INITIAL_CHATS = [
     title: 'Quantum Telemetry UI in React',
     createdAt: new Date(Date.now() - 3600000 * 2).toISOString(),
     pinned: true,
-    model: 'gemini-3.7-flash',
+    model: 'gemini-3.8-flash',
     messages: [
       {
         id: 'm1',
@@ -46,7 +46,7 @@ const INITIAL_CHATS = [
       {
         id: 'm2',
         role: 'assistant',
-        model: 'gemini-3.7-flash',
+        model: 'gemini-3.8-flash',
         thought: 'Analyzing user request for a cyberpunk telemetry dashboard in React. Planning high-contrast dark aesthetic with glowing metrics, sub-second latency visualization, and clean TypeScript components.',
         content: `Here is a complete, production-grade **Quantum Telemetry Dashboard** component crafted with React, Lucide icons, and Tailwind glassmorphism:
 
@@ -176,7 +176,11 @@ export const storageService = {
       if (typeof window === 'undefined') return DEFAULT_SETTINGS;
       const data = localStorage.getItem(STORAGE_KEYS.SETTINGS);
       if (!data) return DEFAULT_SETTINGS;
-      return { ...DEFAULT_SETTINGS, ...JSON.parse(data) };
+      const parsed = JSON.parse(data);
+      if (parsed.selectedModel === 'gemini-3.7-flash') {
+        parsed.selectedModel = 'gemini-3.8-flash';
+      }
+      return { ...DEFAULT_SETTINGS, ...parsed };
     } catch (e) {
       return DEFAULT_SETTINGS;
     }

@@ -1,6 +1,6 @@
 {
-  "name": "NovaHub AI",
-  "description": "Nova Hub AI — Smart. Fast. Limitless. Your highly advanced AI assistant for chat, multi-language reasoning, code generation, creative writing, and voice synthesis.",
+  "name": "MegaHub AI",
+  "description": "MegaHub AI — Smart. Fast. Limitless. Your all-in-one AI workspace for chat, code, write, design, and automate — all in one place.",
   "requestFramePermissions": [
     "microphone"
   ],

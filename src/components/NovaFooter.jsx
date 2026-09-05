@@ -8,7 +8,7 @@ export const NovaFooter = () => {
       {/* Brand copyright & tagline */}
       <div className="flex items-center gap-2">
         <span className="font-medium text-slate-400">
-          © 2026 NovaHub AI
+          © 2026 MegaHub AI
         </span>
         <span className="text-slate-400">•</span>
         <span className="text-slate-400">Smart. Fast. Limitless.</span>

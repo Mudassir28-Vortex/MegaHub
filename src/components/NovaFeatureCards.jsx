@@ -13,8 +13,8 @@ export const NovaFeatureCards = ({ onSelectCard }) => {
   const CARDS = [
     {
       id: 'chat',
-      title: 'Chat Smarter',
-      desc: 'Get instant answers, ideas & solutions.',
+      title: 'AI Chat',
+      desc: 'Smart conversations with advanced AI models',
       icon: MessageSquare,
       color: 'blue',
       iconBg: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
@@ -24,8 +24,8 @@ export const NovaFeatureCards = ({ onSelectCard }) => {
     },
     {
       id: 'image',
-      title: 'Generate Images',
-      desc: 'Create stunning images from text.',
+      title: 'Image Studio',
+      desc: 'Generate, edit, and enhance images',
       icon: ImageIcon,
       color: 'purple',
       iconBg: 'bg-purple-500/10 text-purple-400 border-purple-500/20',
@@ -35,8 +35,8 @@ export const NovaFeatureCards = ({ onSelectCard }) => {
     },
     {
       id: 'code',
-      title: 'Write & Code',
-      desc: 'Write, edit & debug with AI.',
+      title: 'Code Assistant',
+      desc: 'Write, debug, and optimize code faster',
       icon: Code2,
       color: 'amber',
       iconBg: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
@@ -46,8 +46,8 @@ export const NovaFeatureCards = ({ onSelectCard }) => {
     },
     {
       id: 'video',
-      title: 'Make Videos',
-      desc: 'Turn ideas into videos with AI.',
+      title: 'Video Studio',
+      desc: 'Create videos with AI magic in seconds',
       icon: Play,
       color: 'pink',
       iconBg: 'bg-pink-500/10 text-pink-400 border-pink-500/20',
@@ -58,7 +58,7 @@ export const NovaFeatureCards = ({ onSelectCard }) => {
     {
       id: 'tools',
       title: 'AI Tools',
-      desc: 'Powerful tools to boost productivity.',
+      desc: 'Powerful tools for productivity and automation',
       icon: Briefcase,
       color: 'emerald',
       iconBg: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',

@@ -4,6 +4,7 @@ import { TopNavBar } from './TopNavBar';
 import { NovaHeroCenter } from './NovaHeroCenter';
 import { NovaMainChatInput } from './NovaMainChatInput';
 import { NovaFeatureCards } from './NovaFeatureCards';
+import { RecentChatsRow } from './RecentChatsRow';
 import { NovaPromptCards } from './NovaPromptCards';
 import { NovaFooter } from './NovaFooter';
 import { MessageList } from './MessageList';
@@ -163,7 +164,7 @@ export const NovaHubDashboard = ({
 
         {/* TOP NAVIGATION BAR */}
         <TopNavBar
-          selectedModel={settings?.selectedModel || 'gemini-3.7-flash'}
+          selectedModel={settings?.selectedModel || 'gemini-3.8-flash'}
           onSelectModel={(modelId) => setModel(modelId)}
           onOpenSearch={onOpenSearch}
           onOpenNotifications={onOpenNotifications}
@@ -210,7 +211,14 @@ export const NovaHubDashboard = ({
                 onSelectCard={handleFeatureCardSelect}
               />
 
-              {/* 4. TRY THESE PROMPTS (6 Prompt Cards) */}
+              {/* 4. RECENT CHATS ROW */}
+              <RecentChatsRow
+                recentChats={chatList}
+                onSelectChat={(chat) => handleSelectRecentChat(chat)}
+                onViewAll={onOpenSearch}
+              />
+
+              {/* 5. TRY THESE PROMPTS (6 Prompt Cards) */}
               <NovaPromptCards
                 onSelectPrompt={handlePromptCardSelect}
               />

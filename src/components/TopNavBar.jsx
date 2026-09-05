@@ -29,12 +29,12 @@ export const TopNavBar = ({
   const [showMoreModels, setShowMoreModels] = useState(false);
   const { settings, setModel } = useChat();
 
-  const currentModel = selectedModel || settings.selectedModel || 'gemini-3.7-flash';
+  const currentModel = selectedModel || settings.selectedModel || 'gemini-3.8-flash';
 
   const MODELS = [
     {
-      id: 'gemini-3.7-flash',
-      name: 'NovaHub Gemini',
+      id: 'gemini-3.8-flash',
+      name: 'MegaHub Gemini',
       badge: '★',
       icon: Sparkles,
       desc: 'Flagship multimodal reasoning with ultra-fast inference',
@@ -61,7 +61,7 @@ export const TopNavBar = ({
   const EXTRA_MODELS = [
     { id: 'gemini-3.1-flash-lite-image', name: 'Nano Banana (Image)', desc: 'Fast text-to-image synthesis' },
     { id: 'gemini-3.1-flash-image', name: 'Nano Banana Pro (HD Image)', desc: 'High-fidelity 1K/2K resolution' },
-    { id: 'gemini-3.7-flash-code', name: 'Code Intelligence Mode', desc: 'Syntax synthesis and automated debugging' },
+    { id: 'gemini-3.8-flash-code', name: 'Code Intelligence Mode', desc: 'Syntax synthesis and automated debugging' },
   ];
 
   const toggleTheme = () => {

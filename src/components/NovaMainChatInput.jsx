@@ -127,7 +127,7 @@ export const NovaMainChatInput = ({
             value={inputPrompt}
             onChange={(e) => setInputPrompt(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Ask NovaHub anything..."
+            placeholder="Ask MegaHub anything..."
             className="w-full bg-transparent text-slate-100 placeholder:text-slate-400 text-sm sm:text-base font-normal resize-none focus:outline-none px-2 py-1 leading-relaxed max-h-36 overflow-y-auto"
           />
         </div>

@@ -4,48 +4,48 @@ import confetti from 'canvas-confetti';
 import { geminiService } from '../services/geminiService';
 
 const PRESET_STYLES = [
-  { id: 'cosmic', label: 'Cosmic Vortex', bg: 'from-purple-900 via-indigo-900 to-cyan-900', promptSuffix: ', cosmic nebula swirl, iridescent neon glow, 8k resolution, cinematic lighting' },
-  { id: 'cyberpunk', label: 'Cyberpunk Neon', bg: 'from-fuchsia-950 via-slate-950 to-cyan-950', promptSuffix: ', neo-tokyo cyberpunk aesthetic, volumetric neon lighting, ultra detailed octane render' },
-  { id: 'photoreal', label: 'Hyper-Realistic', bg: 'from-slate-900 via-zinc-900 to-stone-900', promptSuffix: ', 35mm lens photography, natural studio lighting, intricate texture, sharp focus 8k' },
-  { id: 'fantasy', label: 'Mythic Fantasy', bg: 'from-emerald-950 via-teal-950 to-indigo-950', promptSuffix: ', enchanted ethereal fantasy landscape, golden hour aura, magical realism, matte painting' },
-  { id: 'anime', label: 'Modern Anime', bg: 'from-rose-950 via-purple-950 to-blue-950', promptSuffix: ', Makoto Shinkai style, vibrant skies, anime aesthetic, high quality wallpaper' },
-  { id: '3d-render', label: '3D Isometric', bg: 'from-cyan-950 via-blue-950 to-violet-950', promptSuffix: ', stylized 3D clay isometric render, soft ambient occlusion, cute miniature blender render' }
+  { id: '3d-cartoon', label: '3D Cartoon', bg: 'from-amber-950 via-orange-950 to-indigo-950', promptSuffix: ', polished high-end 3D cartoon render, smooth stylized geometry, detailed 3D character modeling, studio-quality lighting, high-quality materials and textures, expressive face, clean shapes, cinematic composition, game/animation quality' },
+  { id: 'realistic', label: 'Realistic', bg: 'from-slate-900 via-zinc-900 to-stone-900', promptSuffix: ', realistic proportions, natural materials and textures, physically believable lighting, detailed environment' },
+  { id: 'anime', label: 'Anime', bg: 'from-rose-950 via-purple-950 to-blue-950', promptSuffix: ', authentic anime visual language, clean linework, controlled shading, detailed character design' },
+  { id: 'minecraft', label: 'Minecraft', bg: 'from-emerald-950 via-lime-950 to-stone-950', promptSuffix: ', authentic Minecraft visual language, recognizable blocky voxel geometry, authentic block textures, natural game lighting' },
+  { id: 'roblox', label: 'Roblox', bg: 'from-blue-950 via-indigo-950 to-red-950', promptSuffix: ', authentic Roblox avatar visual language, recognizable blocky character proportions, clean textures, game world setting' },
+  { id: 'natural', label: 'Natural & Clean', bg: 'from-cyan-950 via-slate-950 to-indigo-950', promptSuffix: ', high visual polish, coherent anatomy, consistent lighting, strong composition' }
 ];
 
 const SAMPLE_GALLERY = [
   {
     id: 1,
-    title: 'Vortex Galactic Nexus',
-    style: 'Cosmic Vortex',
-    prompt: 'A swirling cosmic spiral portal glowing with cyan and amethyst light over crystalline peaks',
+    title: 'Forest Explorer Red Panda',
+    style: '3D Cartoon',
+    prompt: 'A polished high-end 3D cartoon render of a cute red panda wearing a tiny backpack exploring a sunlit meadow',
     svgType: 'vortex'
   },
   {
     id: 2,
-    title: 'Cyber Samurai in Neo Shinjuku',
-    style: 'Cyberpunk Neon',
-    prompt: 'Futuristic armored warrior standing on a neon rain-slicked balcony overlooking neon towers',
-    svgType: 'cyber'
-  },
-  {
-    id: 3,
-    title: 'Bioluminescent Crystal Cave',
-    style: 'Mythic Fantasy',
-    prompt: 'Glow-in-the-dark crystal caverns with serene turquoise reflecting pools and floating orbs',
+    title: 'Historic Kyoto Morning',
+    style: 'Realistic',
+    prompt: 'Realistic photograph of a historic cobblestone street in Kyoto in gentle morning mist with natural soft daylight',
     svgType: 'cave'
   },
   {
-    id: 4,
-    title: 'Quantum Neural Core',
-    style: 'Hyper-Realistic',
-    prompt: 'A futuristic quantum computer orb pulsing with hyper-detailed fiber optic circuits',
+    id: 3,
+    title: 'Coastal Stargazing Anime',
+    style: 'Anime',
+    prompt: 'Clean anime illustration of a character standing on a grassy coastal cliff under a wide twilight sky',
     svgType: 'quantum'
+  },
+  {
+    id: 4,
+    title: 'Alpine Cabin in Minecraft',
+    style: 'Minecraft',
+    prompt: 'Authentic blocky voxel wooden cabin beside a cascading river in a spruce pine forest under clear blue skies',
+    svgType: 'cyber'
   }
 ];
 
 export const AiImageStudioModal = ({ isOpen, onClose, onSendToChat }) => {
-  const [prompt, setPrompt] = useState('A cosmic vortex swirling in deep space with glowing cyan nebula and crystal mountains');
-  const [selectedStyle, setSelectedStyle] = useState('cosmic');
+  const [prompt, setPrompt] = useState('A friendly red panda cub wearing a small explorer backpack sitting by a clear mountain stream in morning light');
+  const [selectedStyle, setSelectedStyle] = useState('3d-cartoon');
   const [aspectRatio, setAspectRatio] = useState('16:9');
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedResult, setGeneratedResult] = useState(null);
